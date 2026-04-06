@@ -1,0 +1,3 @@
+[tools]
+zig = "master"
+hyperfine = "1.19.0"
