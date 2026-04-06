@@ -891,7 +891,7 @@ pub fn Data(comptime c: config.Table) type {
     var data_field_types: [c.fields.len]type = undefined;
     var data_field_attrs: [c.fields.len]std.builtin.Type.StructField.Attributes = undefined;
 
-    for (c.fields, 0..) |cf, i| {
+    inline for (c.fields, 0..) |cf, i| {
         const F = Field(cf, c.packing);
 
         data_field_names[i] = cf.name;
@@ -1032,7 +1032,7 @@ pub fn StructFromDecls(comptime Struct: type, comptime decl: []const u8) type {
     var decl_field_attrs: [fields.len]std.builtin.Type.StructField.Attributes = undefined;
     var i: usize = 0;
 
-    for (@typeInfo(Struct).@"struct".fields) |f| {
+    inline for (@typeInfo(Struct).@"struct".fields) |f| {
         if (@typeInfo(f.type) == .@"struct" and @hasDecl(f.type, decl)) {
             const T = @field(f.type, decl);
             decl_field_names[i] = f.name;
@@ -1714,7 +1714,7 @@ pub fn Union(comptime c: config.Field, comptime packing: config.Table.Packing) t
     var field_types: [info.fields.len]type = undefined;
     var field_attrs: [info.fields.len]std.builtin.Type.UnionField.Attributes = undefined;
     var has_shift: bool = false;
-    for (info.fields, 0..) |f, i| {
+    inline for (info.fields, 0..) |f, i| {
         const T = if (c.cp_packing == .shift and f.type == u21) blk: {
             has_shift = true;
             break :blk ShiftMember;

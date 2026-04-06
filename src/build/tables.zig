@@ -13,8 +13,6 @@ pub const std_options: std.Options = .{
 };
 
 pub fn main(init: std.process.Init.Minimal) !void {
-    const table_configs: []const config.Table = if (config.is_updating_ucd) &.{updating_ucd} else &build_config.tables;
-
     var main_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer main_arena.deinit();
     const main_allocator = main_arena.allocator();
@@ -23,7 +21,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     defer threaded.deinit();
     const io = threaded.io();
 
-    const total_start = try std.Io.Clock.awake.now(io);
+    const total_start = std.Io.Clock.awake.now(io);
 
     const ucd = try Ucd.init(main_allocator, io, table_configs);
 
@@ -58,13 +56,8 @@ pub fn main(init: std.process.Init.Minimal) !void {
     defer table_arena.deinit();
     const table_allocator = table_arena.allocator();
 
-    comptime var resolved_tables: [table_configs.len]config.Table = undefined;
-    inline for (table_configs, 0..) |table_config, i| {
-        resolved_tables[i] = table_config.resolve();
-    }
-
     inline for (resolved_tables, 0..) |resolved_table, i| {
-        const start = try std.Io.Clock.awake.now(io);
+        const start = std.Io.Clock.awake.now(io);
 
         try writeTableData(
             resolved_table,
@@ -78,7 +71,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
         std.log.debug("Arena end capacity: {d}", .{table_arena.queryCapacity()});
         _ = table_arena.reset(.retain_capacity);
 
-        const end = try std.Io.Clock.awake.now(io);
+        const end = std.Io.Clock.awake.now(io);
         std.log.debug("`writeTableData` for table_config {d} time: {d}ms", .{
             i, @divTrunc(std.Io.Timestamp.durationTo(start, end).nanoseconds, std.time.ns_per_ms),
         });
@@ -109,7 +102,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
 
     std.log.debug("Main arena end capacity: {d}", .{main_arena.queryCapacity()});
 
-    const total_end = try std.Io.Clock.awake.now(io);
+    const total_end = std.Io.Clock.awake.now(io);
     std.log.debug("Total time: {d}ms", .{@divTrunc(std.Io.Timestamp.durationTo(total_start, total_end).nanoseconds, std.time.ns_per_ms)});
 
     if (config.is_updating_ucd) {
@@ -162,6 +155,24 @@ const updating_ucd_fields = brk: {
 const updating_ucd = config.Table{
     .fields = &updating_ucd_fields,
 };
+
+fn resolveTables(comptime tables: []const config.Table) [tables.len]config.Table {
+    var out: [tables.len]config.Table = undefined;
+    inline for (tables, 0..) |table_config, i| {
+        out[i] = table_config.resolve();
+    }
+    return out;
+}
+
+const resolved_tables = if (config.is_updating_ucd)
+    resolveTables(&.{config.updating_ucd})
+else
+    resolveTables(&build_config.tables);
+
+const table_configs = if (config.is_updating_ucd)
+    &.{config.updating_ucd}
+else
+    &build_config.tables;
 
 fn hashData(comptime Data: type, hasher: anytype, data: Data) void {
     inline for (@typeInfo(Data).@"struct".fields) |field| {
@@ -526,14 +537,14 @@ pub fn writeTableData(
     var block: B = undefined;
     var block_len: usize = 0;
 
-    const build_data_start = try std.Io.Clock.awake.now(io);
+    const build_data_start = std.Io.Clock.awake.now(io);
     var get_data_time: u64 = 0;
 
     for (0..config.max_code_point + 1) |cp_usize| {
-        const get_data_start = try std.Io.Clock.awake.now(io);
+        const get_data_start = std.Io.Clock.awake.now(io);
         const cp: u21 = @intCast(cp_usize);
 
-        const get_data_end = try std.Io.Clock.awake.now(io);
+        const get_data_end = std.Io.Clock.awake.now(io);
         get_data_time += @intCast(std.Io.Timestamp.durationTo(get_data_start, get_data_end).nanoseconds);
 
         var a: AllData = undefined;
@@ -1136,7 +1147,7 @@ pub fn writeTableData(
         std.log.debug("Table stage 3 len: {d} (u{d})", .{ stage3.items.len, 1 + std.math.log2(stage3.items.len) });
     }
 
-    const build_data_end = try std.Io.Clock.awake.now(io);
+    const build_data_end = std.Io.Clock.awake.now(io);
     std.log.debug("Building data time: {d}ms", .{@divTrunc(std.Io.Timestamp.durationTo(build_data_start, build_data_end).nanoseconds, std.time.ns_per_ms)});
 
     const prefix, const TypePrefix = try tablePrefix(table_config, table_index, allocator);
