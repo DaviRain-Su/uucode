@@ -23,7 +23,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     defer threaded.deinit();
     const io = threaded.io();
 
-    const total_start = std.Io.Clock.awake.now(io);
+    const total_start = try std.Io.Clock.awake.now(io);
 
     const ucd = try Ucd.init(main_allocator, io, table_configs);
 
@@ -64,7 +64,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     }
 
     inline for (resolved_tables, 0..) |resolved_table, i| {
-        const start = std.Io.Clock.awake.now(io);
+        const start = try std.Io.Clock.awake.now(io);
 
         try writeTableData(
             resolved_table,
@@ -78,7 +78,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
         std.log.debug("Arena end capacity: {d}", .{table_arena.queryCapacity()});
         _ = table_arena.reset(.retain_capacity);
 
-        const end = std.Io.Clock.awake.now(io);
+        const end = try std.Io.Clock.awake.now(io);
         std.log.debug("`writeTableData` for table_config {d} time: {d}ms", .{
             i, std.Io.Timestamp.durationTo(start, end).toMilliseconds(),
         });
@@ -109,7 +109,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
 
     std.log.debug("Main arena end capacity: {d}", .{main_arena.queryCapacity()});
 
-    const total_end = std.Io.Clock.awake.now(io);
+    const total_end = try std.Io.Clock.awake.now(io);
     std.log.debug("Total time: {d}ms", .{std.Io.Timestamp.durationTo(total_start, total_end).toMilliseconds()});
 
     if (config.is_updating_ucd) {
@@ -526,14 +526,14 @@ pub fn writeTableData(
     var block: B = undefined;
     var block_len: usize = 0;
 
-    const build_data_start = std.Io.Clock.awake.now(io);
+    const build_data_start = try std.Io.Clock.awake.now(io);
     var get_data_time: u64 = 0;
 
     for (0..config.max_code_point + 1) |cp_usize| {
-        const get_data_start = std.Io.Clock.awake.now(io);
+        const get_data_start = try std.Io.Clock.awake.now(io);
         const cp: u21 = @intCast(cp_usize);
 
-        const get_data_end = std.Io.Clock.awake.now(io);
+        const get_data_end = try std.Io.Clock.awake.now(io);
         get_data_time += @intCast(std.Io.Timestamp.durationTo(get_data_start, get_data_end).toNanoseconds());
 
         var a: AllData = undefined;
@@ -1136,7 +1136,7 @@ pub fn writeTableData(
         std.log.debug("Table stage 3 len: {d} (u{d})", .{ stage3.items.len, 1 + std.math.log2(stage3.items.len) });
     }
 
-    const build_data_end = std.Io.Clock.awake.now(io);
+    const build_data_end = try std.Io.Clock.awake.now(io);
     std.log.debug("Building data time: {d}ms", .{std.Io.Timestamp.durationTo(build_data_start, build_data_end).toMilliseconds()});
 
     const prefix, const TypePrefix = try tablePrefix(table_config, table_index, allocator);

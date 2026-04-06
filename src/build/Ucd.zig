@@ -139,7 +139,7 @@ fn fieldNeedsSection(comptime field: []const u8, comptime ucd_section: UcdSectio
 }
 
 pub fn init(allocator: std.mem.Allocator, io: std.Io, comptime table_configs: []const config.Table) !Self {
-    const start = std.Io.Clock.awake.now(io);
+    const start = try std.Io.Clock.awake.now(io);
 
     var self: Self = .{};
 
@@ -228,7 +228,7 @@ pub fn init(allocator: std.mem.Allocator, io: std.Io, comptime table_configs: []
         try parseIndicSyllabicCategory(allocator, io, self.indic_syllabic_category);
     }
 
-    const end = std.Io.Clock.awake.now(io);
+    const end = try std.Io.Clock.awake.now(io);
     std.log.debug("Ucd init time: {d}ms\n", .{std.Io.Timestamp.toMilliseconds(std.Io.Timestamp.durationTo(start, end))});
 
     return self;
