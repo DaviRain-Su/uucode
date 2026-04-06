@@ -80,7 +80,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
 
         const end = try std.Io.Clock.awake.now(io);
         std.log.debug("`writeTableData` for table_config {d} time: {d}ms", .{
-            i, std.Io.Timestamp.durationTo(start, end).toMilliseconds(),
+            i, @divTrunc(std.Io.Timestamp.durationTo(start, end).nanoseconds, std.time.ns_per_ms),
         });
     }
 
@@ -110,7 +110,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     std.log.debug("Main arena end capacity: {d}", .{main_arena.queryCapacity()});
 
     const total_end = try std.Io.Clock.awake.now(io);
-    std.log.debug("Total time: {d}ms", .{std.Io.Timestamp.durationTo(total_start, total_end).toMilliseconds()});
+    std.log.debug("Total time: {d}ms", .{@divTrunc(std.Io.Timestamp.durationTo(total_start, total_end).nanoseconds, std.time.ns_per_ms)});
 
     if (config.is_updating_ucd) {
         @panic("Updating Ucd -- tables not configured to actully run. flip `is_updating_ucd` to false and run again");
@@ -534,7 +534,7 @@ pub fn writeTableData(
         const cp: u21 = @intCast(cp_usize);
 
         const get_data_end = try std.Io.Clock.awake.now(io);
-        get_data_time += @intCast(std.Io.Timestamp.durationTo(get_data_start, get_data_end).toNanoseconds());
+        get_data_time += @intCast(std.Io.Timestamp.durationTo(get_data_start, get_data_end).nanoseconds);
 
         var a: AllData = undefined;
 
@@ -1137,7 +1137,7 @@ pub fn writeTableData(
     }
 
     const build_data_end = try std.Io.Clock.awake.now(io);
-    std.log.debug("Building data time: {d}ms", .{std.Io.Timestamp.durationTo(build_data_start, build_data_end).toMilliseconds()});
+    std.log.debug("Building data time: {d}ms", .{@divTrunc(std.Io.Timestamp.durationTo(build_data_start, build_data_end).nanoseconds, std.time.ns_per_ms)});
 
     const prefix, const TypePrefix = try tablePrefix(table_config, table_index, allocator);
 

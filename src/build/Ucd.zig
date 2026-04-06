@@ -229,7 +229,7 @@ pub fn init(allocator: std.mem.Allocator, io: std.Io, comptime table_configs: []
     }
 
     const end = try std.Io.Clock.awake.now(io);
-    std.log.debug("Ucd init time: {d}ms\n", .{std.Io.Timestamp.toMilliseconds(std.Io.Timestamp.durationTo(start, end))});
+    std.log.debug("Ucd init time: {d}ms\n", .{@divTrunc(std.Io.Timestamp.durationTo(start, end).nanoseconds, std.time.ns_per_ms)});
 
     return self;
 }
